@@ -118,7 +118,7 @@ def dan():
 
 
 @bp.get("/mize")
-@samo("gost")
+@samo("gost", "natakar")
 def proste_mize():
     zacetek = preberi_cas(request.args.get("zacetek"))
     if zacetek is None:

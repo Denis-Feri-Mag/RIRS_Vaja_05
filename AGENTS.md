@@ -62,6 +62,7 @@ Pokritost: `npm run test:coverage`. Build: `npm run build`.
 - `backend/app/` Flask API, blueprinti in modeli
 - `backend/tests/` pytest testi
 - `backend/init_db.py` shema in začetni podatki
+- `mcp-server/` MCP strežnik v Pythonu, teče v istem procesu kot backend, glej `mcp-server/README.md`
 - `frontend/src/` React strani in komponenti, testi ob izvornih datotekah
 - `docs/` dokumentacija, `docs/adr/` odločitve, `docs/wireframes/`, `docs/specs/` specifikacije novih zgodb
 - `.github/workflows/ci-cd.yml` pipeline

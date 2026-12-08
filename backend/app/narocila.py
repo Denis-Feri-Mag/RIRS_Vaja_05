@@ -3,6 +3,7 @@ from decimal import Decimal
 
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import get_jwt, get_jwt_identity, verify_jwt_in_request
+from sqlalchemy.exc import IntegrityError
 
 from app import db
 from app.auth import samo
@@ -297,3 +298,41 @@ def zakljuci(narocilo_id):
         miza_id=miza.id,
         miza_status=miza.status,
     )
+
+
+@bp.post("/<int:narocilo_id>/prestavitev")
+@samo("natakar")
+def prestavi(narocilo_id):
+    podatki = request.get_json(silent=True) or {}
+    miza_id = preberi_stevilo(podatki.get("miza_id"))
+    if miza_id is None:
+        return jsonify(napaka="Vnesite mizo."), 400
+
+    narocilo = db.session.get(Narocilo, narocilo_id)
+    if narocilo is None:
+        return jsonify(napaka="Naročilo ne obstaja."), 404
+    if narocilo.status != "odprto":
+        return jsonify(napaka="Naročilo ni odprto."), 400
+
+    miza = db.session.get(Miza, miza_id)
+    if miza is None:
+        return jsonify(napaka="Miza ne obstaja."), 404
+    if miza.id == narocilo.miza_id:
+        return jsonify(napaka="Naročilo je že na tej mizi."), 400
+    if miza.status != "prosta":
+        return jsonify(napaka="Miza ni prosta."), 409
+
+    odprto = db.session.scalar(db.select(Narocilo).filter_by(miza_id=miza.id, status="odprto"))
+    if odprto is not None:
+        return jsonify(napaka="Na mizi je že odprto naročilo."), 409
+
+    prejsnja = db.session.get(Miza, narocilo.miza_id)
+    prejsnja.status = "prosta"
+    miza.status = "zasedena"
+    narocilo.miza_id = miza.id
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return jsonify(napaka="Na mizi je že odprto naročilo."), 409
+    return jsonify(narocilo_json(narocilo))

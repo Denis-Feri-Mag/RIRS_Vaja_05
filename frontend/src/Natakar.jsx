@@ -76,8 +76,12 @@ export default function Natakar() {
   const [zaRezervacijo, setZaRezervacijo] = useState(null);
   const [zakljucujemRezervacijo, setZakljucujemRezervacijo] = useState(false);
   const [prihodId, setPrihodId] = useState(null);
+  const [prestaviOdprt, setPrestaviOdprt] = useState(false);
+  const [ciljnaMizaId, setCiljnaMizaId] = useState(null);
+  const [prestavljam, setPrestavljam] = useState(false);
 
   const miza = mize.find((stavka) => stavka.id === mizaId) || null;
+  const prosteMize = mize.filter((stavka) => stavka.status === "prosta" && !stavka.narocilo_id);
 
   useEffect(() => {
     let preklicano = false;
@@ -239,6 +243,28 @@ export default function Natakar() {
       setPostavke(await api(`/api/narocila/${miza.narocilo_id}/postavke`));
     } catch (err) {
       setNarociloNapaka(err.message);
+    }
+  }
+
+  async function prestavi() {
+    if (ciljnaMizaId == null || !miza?.narocilo_id) return;
+    setNarociloNapaka("");
+    setPrestavljam(true);
+    try {
+      await api(`/api/narocila/${miza.narocilo_id}/prestavitev`, {
+        method: "POST",
+        body: JSON.stringify({ miza_id: ciljnaMizaId }),
+      });
+      const nove = await api("/api/narocila/mize");
+      setMize(nove);
+      setMizaId(ciljnaMizaId);
+      setPrestaviOdprt(false);
+      setCiljnaMizaId(null);
+    } catch (err) {
+      setPrestaviOdprt(false);
+      setNarociloNapaka(err.message);
+    } finally {
+      setPrestavljam(false);
     }
   }
 
@@ -424,6 +450,16 @@ export default function Natakar() {
                 Dodaj na naročilo
               </button>
               <p>Znesek: {znesekNarocila(vidnePostavke)}</p>
+              <button
+                className="rezerviraj"
+                type="button"
+                onClick={() => {
+                  setCiljnaMizaId(null);
+                  setPrestaviOdprt(true);
+                }}
+              >
+                Prestavi na prosto mizo
+              </button>
               <button className="rezerviraj" type="button" onClick={() => setPotrdiRacun(true)}>
                 Zaključi račun
               </button>
@@ -456,6 +492,51 @@ export default function Natakar() {
               <button type="button" className="status-gumb" onClick={zakljuciRezervacijo} disabled={zakljucujemRezervacijo}>
                 Da
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {prestaviOdprt && miza && (
+        <div className="zavesa">
+          <div className="pogovor" role="dialog" aria-modal="true" aria-labelledby="prestavitev-naslov">
+            <h2 id="prestavitev-naslov">Prestavi naročilo</h2>
+            {prosteMize.length === 0 ? (
+              <p>Ni proste mize.</p>
+            ) : (
+              <div className="mize">
+                {prosteMize.map((stavka) => (
+                  <button
+                    key={stavka.id}
+                    type="button"
+                    className={stavka.id === ciljnaMizaId ? "miza izbrana" : "miza"}
+                    aria-pressed={stavka.id === ciljnaMizaId}
+                    onClick={() => setCiljnaMizaId(stavka.id)}
+                  >
+                    Miza {stavka.stevilka}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="pogovor-gumbi">
+              <button
+                type="button"
+                className="drugotni"
+                onClick={() => setPrestaviOdprt(false)}
+                disabled={prestavljam}
+              >
+                Ne
+              </button>
+              {prosteMize.length > 0 && (
+                <button
+                  type="button"
+                  className="status-gumb"
+                  onClick={prestavi}
+                  disabled={ciljnaMizaId == null || prestavljam}
+                >
+                  Da
+                </button>
+              )}
             </div>
           </div>
         </div>

@@ -450,19 +450,21 @@ export default function Natakar() {
                 Dodaj na naročilo
               </button>
               <p>Znesek: {znesekNarocila(vidnePostavke)}</p>
-              <button
-                className="rezerviraj"
-                type="button"
-                onClick={() => {
-                  setCiljnaMizaId(null);
-                  setPrestaviOdprt(true);
-                }}
-              >
-                Prestavi na prosto mizo
-              </button>
-              <button className="rezerviraj" type="button" onClick={() => setPotrdiRacun(true)}>
-                Zaključi račun
-              </button>
+              <div className="narocilo-akcije">
+                <button
+                  className="akcija"
+                  type="button"
+                  onClick={() => {
+                    setCiljnaMizaId(null);
+                    setPrestaviOdprt(true);
+                  }}
+                >
+                  Prestavi na prosto mizo
+                </button>
+                <button className="rezerviraj" type="button" onClick={() => setPotrdiRacun(true)}>
+                  Zaključi račun
+                </button>
+              </div>
             </>
           )}
           {narociloNapaka && <p className="napaka">{narociloNapaka}</p>}
@@ -501,6 +503,7 @@ export default function Natakar() {
         <div className="zavesa">
           <div className="pogovor" role="dialog" aria-modal="true" aria-labelledby="prestavitev-naslov">
             <h2 id="prestavitev-naslov">Prestavi naročilo</h2>
+            <p>Izberite prosto mizo.</p>
             {prosteMize.length === 0 ? (
               <p>Ni proste mize.</p>
             ) : (

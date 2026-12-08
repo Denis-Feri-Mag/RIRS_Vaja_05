@@ -191,3 +191,17 @@ def test_prispela_rezervacija_drzi_mizo(client, podatki):
         json={"zacetek": TERMIN, "miza_id": podatki["miza_id"], "stevilo_oseb": 2},
     )
     assert nova.status_code == 201
+
+
+def test_proste_mize_za_natakarja(client, podatki):
+    gost = token(client, "gost@test.com")
+    natakar = token(client, "natakar@test.com")
+    kuhar = token(client, "kuhar@test.com")
+    pot = f"/api/rezervacije/mize?zacetek={TERMIN}"
+
+    assert client.get(pot, headers=glava(gost)).status_code == 200
+    odgovor = client.get(pot, headers=glava(natakar))
+    assert odgovor.status_code == 200
+    assert odgovor.get_json()[0]["prosta"] is True
+    assert client.get(pot, headers=glava(kuhar)).status_code == 403
+    assert client.get(pot).status_code == 401

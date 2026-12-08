@@ -32,11 +32,18 @@ jobs:
           cache-dependency-path: |
             backend/requirements.txt
             backend/requirements-dev.txt
+            mcp-server/requirements-dev.txt
 
       - name: Lint backend
         working-directory: backend
         run: |
           python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+          ruff check .
+
+      - name: Lint MCP strežnik
+        working-directory: mcp-server
+        run: |
           pip install -r requirements-dev.txt
           ruff check .
 
@@ -78,7 +85,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          python -m compileall -q app init_db.py
+          python -m compileall -q app init_db.py ../mcp-server/mcp_server
 
       - name: Pripravi paket za Fly
         run: |
@@ -88,6 +95,10 @@ jobs:
           cp fly.toml .dockerignore "$paket/"
           cp backend/Dockerfile backend/requirements.txt backend/init_db.py "$paket/backend/"
           cp -a backend/app "$paket/backend/app"
+          mkdir -p "$paket/mcp-server" "$paket/docs"
+          cp mcp-server/requirements.txt "$paket/mcp-server/"
+          cp -a mcp-server/mcp_server "$paket/mcp-server/mcp_server"
+          cp docs/03-podatkovni-model.md "$paket/docs/"
           find "$paket" -depth -name '__pycache__' -exec rm -rf {} +
           find "$paket" -type f -name '*.pyc' -delete
 
@@ -125,6 +136,7 @@ jobs:
           cache-dependency-path: |
             backend/requirements.txt
             backend/requirements-dev.txt
+            mcp-server/requirements-dev.txt
 
       - name: Testiraj backend
         working-directory: backend
@@ -133,6 +145,12 @@ jobs:
           JWT_SECRET: test-secret-za-vajo-naj-bo-dovolj-dolg
         run: |
           python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+          pytest
+
+      - name: Testiraj MCP strežnik
+        working-directory: mcp-server
+        run: |
           pip install -r requirements-dev.txt
           pytest
 

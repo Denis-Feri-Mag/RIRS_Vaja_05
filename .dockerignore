@@ -1,6 +1,7 @@
 .git
 .github
 docs
+!docs/03-podatkovni-model.md
 frontend
 README.md
 fly.toml

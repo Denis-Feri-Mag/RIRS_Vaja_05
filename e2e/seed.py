@@ -10,9 +10,6 @@ from pathlib import Path
 BACKEND = Path(__file__).resolve().parent.parent / "backend"
 sys.path.insert(0, str(BACKEND))
 
-import init_db  # noqa: E402
-from werkzeug.security import generate_password_hash  # noqa: E402
-
 OSEBJE = (
     ("Nina", "Natakar", "natakar@e2e.si", "natakar"),
     ("Kris", "Kuhar", "kuhar@e2e.si", "kuhar"),
@@ -21,7 +18,11 @@ GESLO = "e2e-geslo"
 
 
 def main():
+    import init_db
+
     init_db.main(ustvari_bazo=True)
+
+    from werkzeug.security import generate_password_hash
 
     from app import create_app, db
     from app.models import Uporabnik

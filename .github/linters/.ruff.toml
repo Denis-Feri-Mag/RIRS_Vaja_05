@@ -1,0 +1,25 @@
+# Ruff za MegaLinter. Osnova je backend/ruff.toml, tukaj so dodana strozja pravila.
+extend = "../../backend/ruff.toml"
+
+# MegaLinter poganja ruff iz korena, zato so poti od korena
+src = ["backend", "mcp-server"]
+
+[lint]
+extend-select = [
+  "F841",    # neuporabljena spremenljivka
+  "E722",    # gol except
+  "BLE001",  # except Exception brez razloga
+  "S110",    # try except pass
+  "S112",    # try except continue
+  "B904",    # raise brez from v except
+  "C901",    # prevec kompleksna funkcija
+  "PLR0912", # prevec vej
+  "PLR0915", # prevec stavkov
+]
+
+[lint.mccabe]
+max-complexity = 12
+
+# dolgi testi so ok, kompleksnost gledamo samo v aplikaciji
+[lint.per-file-ignores]
+"**/tests/**" = ["C901", "PLR0912", "PLR0915"]

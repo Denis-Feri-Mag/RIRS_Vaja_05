@@ -30,6 +30,13 @@ export default [
       ...react.configs.flat["jsx-runtime"].rules,
       ...reactHooks.configs.recommended.rules,
       "react/prop-types": "off",
+      // mozne napake in vzdrzljivost, prazen catch ujame no-empty
+      "no-empty": ["error", { allowEmptyCatch: false }],
+      "no-unreachable": "error",
+      "no-useless-catch": "error",
+      "no-unused-vars": ["error", { caughtErrors: "all" }],
+      complexity: ["warn", 20],
+      "max-depth": ["warn", 4],
       "react-refresh/only-export-components": [
         "warn",
         { allowConstantExport: true },
@@ -42,6 +49,18 @@ export default [
       globals: {
         ...globals.vitest,
       },
+    },
+    rules: {
+      // testi ne smejo ostati izloceni ali preskoceni
+      "no-restricted-properties": [
+        "error",
+        { object: "test", property: "only" },
+        { object: "test", property: "skip" },
+        { object: "it", property: "only" },
+        { object: "it", property: "skip" },
+        { object: "describe", property: "only" },
+        { object: "describe", property: "skip" },
+      ],
     },
   },
 ];

@@ -232,11 +232,11 @@ jobs:
       - name: Pripravi testno bazo
         run: python e2e/seed.py
 
-      - name: Zazeni E2E teste
+      - name: Zaženi E2E teste
         working-directory: e2e
         run: npx playwright test
 
-      - name: Shrani porocilo Playwright
+      - name: Shrani poročilo Playwright
         if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -301,7 +301,7 @@ jobs:
           VALIDATE_ALL_CODEBASE: false
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Shrani porocila MegaLinter
+      - name: Shrani poročila MegaLinter
         if: always()
         uses: actions/upload-artifact@v7
         with:

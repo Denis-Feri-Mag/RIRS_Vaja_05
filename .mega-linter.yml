@@ -1,4 +1,4 @@
-# MegaLinter za Glass. Tece ob PR v main, glej .github/workflows/ci-cd.yml.
+# MegaLinter za Glass. Teče ob PR v main, glej .github/workflows/ci-cd.yml.
 
 # na PR se pregledajo samo spremenjene datoteke
 VALIDATE_ALL_CODEBASE: false
@@ -11,7 +11,7 @@ GITHUB_COMMENT_REPORTER: true
 REPORTERS_MARKDOWN_TYPE: simple
 
 ENABLE_LINTERS:
-  # backend in MCP streznik
+  # backend in MCP strežnik
   - PYTHON_RUFF
   - PYTHON_PYLINT
   # frontend
@@ -39,7 +39,7 @@ EXCLUDED_DIRECTORIES:
 PYTHON_PYLINT_FILTER_REGEX_INCLUDE: "(backend/|mcp-server/|e2e/)"
 PYTHON_RUFF_FILTER_REGEX_INCLUDE: "(backend/|mcp-server/|e2e/)"
 
-# ESLint tece z nastavitvami in paketi iz frontenda
+# ESLint teče z nastavitvami in paketi iz frontenda
 PRE_COMMANDS:
   - command: cd frontend && npm ci --ignore-scripts --no-audit --no-fund
     cwd: workspace
@@ -53,7 +53,7 @@ JSX_ESLINT_FILTER_REGEX_INCLUDE: "(frontend/)"
 
 # prag za podvojeno kodo je v .jscpd.json
 
-# varnostna pravila za Python, Flask, JavaScript in React ter lastna pravila za bliznjice
+# varnostna pravila za Python, Flask, JavaScript in React ter lastna pravila za bližnjice
 REPOSITORY_SEMGREP_RULESETS:
   - p/python
   - p/flask
@@ -63,7 +63,7 @@ REPOSITORY_SEMGREP_RULESETS:
   - p/secrets
   - p/sql-injection
   - p/xss
-  - .semgrep/bliznjice.yml
+  - .semgrep/bližnjice.yml
 REPOSITORY_SEMGREP_ARGUMENTS:
   - --metrics=off
 

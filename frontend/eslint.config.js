@@ -30,7 +30,7 @@ export default [
       ...react.configs.flat["jsx-runtime"].rules,
       ...reactHooks.configs.recommended.rules,
       "react/prop-types": "off",
-      // mozne napake in vzdrzljivost, prazen catch ujame no-empty
+      // možne napake in vzdržljivost, prazen catch ujame no-empty
       "no-empty": ["error", { allowEmptyCatch: false }],
       "no-unreachable": "error",
       "no-useless-catch": "error",
@@ -51,7 +51,7 @@ export default [
       },
     },
     rules: {
-      // testi ne smejo ostati izloceni ali preskoceni
+      // testi ne smejo ostati izločeni ali preskočeni
       "no-restricted-properties": [
         "error",
         { object: "test", property: "only" },

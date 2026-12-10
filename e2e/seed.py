@@ -1,6 +1,6 @@
 """Pripravi bazo za E2E teste.
 
-Najprej pozene init_db.py, potem doda natakarja in kuharja za teste.
+Najprej požene init_db.py, potem doda natakarja in kuharja za teste.
 Uporabi samo na testni bazi, nikoli na produkciji.
 """
 

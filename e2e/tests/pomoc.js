@@ -30,7 +30,7 @@ export async function registracija(page, ime, priimek) {
   return { email, geslo };
 }
 
-// datum cez nekaj dni, da je termin vedno v prihodnosti
+// datum čez nekaj dni, da je termin vedno v prihodnosti
 export function datumCez(dni) {
   const d = new Date();
   d.setDate(d.getDate() + dni);

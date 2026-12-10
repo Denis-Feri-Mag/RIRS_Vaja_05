@@ -1,6 +1,6 @@
 name: Pregled konfiguracije agenta
 
-# tece samo, ce se spremenijo skilli ali nastavitve agenta in MCP
+# teče samo, če se spremenijo skilli ali nastavitve agenta in MCP
 on:
   pull_request:
     branches: [main]
@@ -36,8 +36,8 @@ jobs:
             exit 1
           fi
 
-      # Brez --dangerously-run-mcp-servers, zato se strezniki MCP ne zazenejo.
-      # stdin je /dev/null, zato skener vsa vprasanja za povezavo zavrne.
+      # Brez --dangerously-run-mcp-servers, zato se strežniki MCP ne zaženejo.
+      # stdin je /dev/null, zato skener vsa vprašanja za povezavo zavrne.
       - name: Snyk Agent Scan
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
@@ -62,12 +62,12 @@ jobs:
           script: |
             const fs = require("fs");
             let izpis = fs.readFileSync("agent-scan.txt", "utf8");
-            if (izpis.length > 60000) izpis = izpis.slice(0, 60000) + "\n... skrajsano, celoten izpis je v artefaktu agent-scan";
+            if (izpis.length > 60000) izpis = izpis.slice(0, 60000) + "\n... skrajšano, celoten izpis je v artefaktu agent-scan";
             const body = [
               "<!-- agent-scan -->",
               "### Snyk Agent Scan",
               "",
-              "Pregledano: `.mcp.json`, `.grok/skills`. Strezniki MCP niso bili zagnani.",
+              "Pregledano: `.mcp.json`, `.grok/skills`. Strežniki MCP niso bili zagnani.",
               "",
               "```",
               izpis,

@@ -1,7 +1,7 @@
-# Ruff za MegaLinter. Osnova je backend/ruff.toml, tukaj so dodana strozja pravila.
+# Ruff za MegaLinter. Osnova je backend/ruff.toml, tukaj so dodana strožja pravila.
 extend = "../../backend/ruff.toml"
 
-# MegaLinter poganja ruff iz korena, zato so poti od korena
+# MegaLinter požene ruff iz korena, zato so poti od korena
 src = ["backend", "mcp-server"]
 
 [lint]
@@ -12,9 +12,9 @@ extend-select = [
   "S110",    # try except pass
   "S112",    # try except continue
   "B904",    # raise brez from v except
-  "C901",    # prevec kompleksna funkcija
-  "PLR0912", # prevec vej
-  "PLR0915", # prevec stavkov
+  "C901",    # preveč kompleksna funkcija
+  "PLR0912", # preveč vej
+  "PLR0915", # preveč stavkov
 ]
 
 [lint.mccabe]

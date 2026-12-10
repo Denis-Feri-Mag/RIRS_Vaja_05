@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Testi tecejo proti lokalnemu backendu in zgrajenemu frontendu.
+// Testi tečejo proti lokalnemu backendu in zgrajenemu frontendu.
 // Baza mora biti prej pripravljena s seed.py.
 const CI = Boolean(process.env.CI);
 

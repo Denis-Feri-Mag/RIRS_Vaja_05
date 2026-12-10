@@ -1,0 +1,13 @@
+# Lasten seznam, da semgrep pregleda tudi teste.
+node_modules/
+dist/
+build/
+coverage/
+.venv/
+venv/
+__pycache__/
+test-results/
+playwright-report/
+megalinter-reports/
+*.min.js
+package-lock.json

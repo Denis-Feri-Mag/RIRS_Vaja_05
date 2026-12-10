@@ -1,0 +1,78 @@
+# Pravila za pogoste bliznjice, ki jih ne zelimo v kodi.
+# Uporablja jih REPOSITORY_SEMGREP v MegaLinterju.
+rules:
+  - id: python-except-pass
+    languages: [python]
+    severity: ERROR
+    message: Napaka se tukaj tiho pogoltne. Obravnavaj jo, zapisi v log ali jo vrzi naprej.
+    pattern-either:
+      - pattern: |
+          try:
+              ...
+          except:
+              pass
+      - pattern: |
+          try:
+              ...
+          except $E:
+              pass
+      - pattern: |
+          try:
+              ...
+          except $E as $N:
+              pass
+
+  - id: js-prazen-catch
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Prazen catch skrije napako. Prikazi napako uporabniku ali jo vrzi naprej.
+    pattern-either:
+      - pattern: |
+          try { ... } catch ($E) {}
+      - pattern: |
+          try { ... } catch {}
+      - pattern: $P.catch(() => {})
+      - pattern: $P.catch(function () {})
+
+  - id: python-not-implemented
+    languages: [python]
+    severity: ERROR
+    message: Implementacija ni dokoncana, ostal je NotImplementedError.
+    pattern-either:
+      - pattern: raise NotImplementedError
+      - pattern: raise NotImplementedError(...)
+
+  - id: js-test-only-skip
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Test je izlocen ali preskocen z only, skip ali fixme. Odstrani to pred zdruzitvijo.
+    pattern-either:
+      - pattern: $T.only(...)
+      - pattern: $T.skip(...)
+      - pattern: $T.fixme(...)
+      - pattern: xit(...)
+      - pattern: xdescribe(...)
+      - pattern: fit(...)
+      - pattern: fdescribe(...)
+    paths:
+      include:
+        - "*.test.js"
+        - "*.test.jsx"
+        - "*.spec.js"
+        - "*.spec.jsx"
+
+  - id: python-pytest-skip
+    languages: [python]
+    severity: ERROR
+    message: Test je preskocen. Ce test pada, ga popravi namesto da ga preskocis.
+    pattern-either:
+      - pattern: |
+          @pytest.mark.skip
+          def $F(...): ...
+      - pattern: |
+          @pytest.mark.skip(...)
+          def $F(...): ...
+      - pattern: |
+          @pytest.mark.skipif(...)
+          def $F(...): ...
+      - pattern: pytest.skip(...)

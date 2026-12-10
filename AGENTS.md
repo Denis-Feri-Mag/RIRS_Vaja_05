@@ -64,6 +64,7 @@ Pokritost: `npm run test:coverage`. Build: `npm run build`.
 - `backend/init_db.py` shema in začetni podatki
 - `mcp-server/` MCP strežnik v Pythonu, teče v istem procesu kot backend, glej `mcp-server/README.md`
 - `frontend/src/` React strani in komponenti, testi ob izvornih datotekah
+- `e2e/` E2E testi s Playwright, baza se pripravi z `e2e/seed.py`
 - `docs/` dokumentacija, `docs/adr/` odločitve, `docs/wireframes/`, `docs/specs/` specifikacije novih zgodb
 - `.github/workflows/ci-cd.yml` pipeline
 - `fly.toml` in `backend/Dockerfile` namestitev backend

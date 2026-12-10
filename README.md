@@ -54,12 +54,23 @@ Test požene pytest z bazo PostgreSQL in Vitest. Poročilo o pokritosti shrani k
 
 Deploy teče samo ob potisnitvi na main, ko lint, build in test uspejo. Vzame shranjene artefakte in jih ne gradi znova. Frontend gre na Vercel, backend na Fly. Skrivnosti so v okolju production.
 
+Ob pull requestu na main tečejo še dodatna preverjanja.
+
+E2E požene 5 testov s Playwright v mapi `e2e/`. V CI se postavi PostgreSQL, `e2e/seed.py` pripravi bazo z natakarjem in kuharjem, Playwright pa zažene backend in zgrajen frontend. Če test pade, pade tudi job, posnetek padlega testa se naloži kot artefakt e2e-posnetki in na PR pride komentar s povezavo. Lokalno: pripravi bazo s `python e2e/seed.py`, potem v `e2e` poženi `npm ci`, `npx playwright install chromium` in `npx playwright test`. `DATABASE_URL` in `JWT_SECRET` morata biti nastavljena.
+
+MegaLinter pregleda samo spremenjene datoteke. Nastavitve so v `.mega-linter.yml`. Za backend tečeta Ruff in Pylint s pravili v `.github/linters`, za frontend ESLint z `frontend/eslint.config.js`. Podvojeno kodo išče jscpd, prag je v `.jscpd.json`. Semgrep ima varnostna pravila za Python, Flask, JavaScript in React ter naša pravila v `.semgrep/bliznjice.yml`, ki najdejo prazen catch, `except: pass`, `NotImplementedError` in izločene teste. Trivy išče znane ranljivosti v odvisnostih frontenda in backenda. Rezultat MegaLinter doda kot komentar na PR.
+
+Pregled konfiguracije agenta je v `.github/workflows/agent-scan.yml`. Teče samo, če se spremeni kakšen `SKILL.md`, `.grok/`, `.mcp.json` ali `AGENTS.md`. Snyk Agent Scan pregleda `.mcp.json` in `.grok/skills`, strežnikov MCP pa ne zažene. Rezultat pride kot komentar na PR. Za to mora biti v repozitoriju GitHub Secret `SNYK_TOKEN`.
+
+Skladnost s specifikacijami in ADR-ji preverja skill `.grok/skills/pregled-skladnosti`. V Grok Build napišeš npr. "preglej skladnost PR #7".
+
 ## Struktura
 
 ```
 RIRS/
 ├── README.md
 ├── docs/                 dokumentacija in ADR
+├── e2e/                  E2E testi s Playwright
 ├── backend/              Flask REST API
 │   ├── app/
 │   ├── init_db.py

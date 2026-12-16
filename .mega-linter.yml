@@ -41,7 +41,7 @@ PYTHON_RUFF_FILTER_REGEX_INCLUDE: "(backend/|mcp-server/|e2e/)"
 
 # ESLint teče z nastavitvami in paketi iz frontenda
 PRE_COMMANDS:
-  - command: cd frontend && npm ci --ignore-scripts --no-audit --no-fund
+  - command: cd frontend && npm ci --include=dev --ignore-scripts --no-audit --no-fund
     cwd: workspace
     continue_if_failed: false
 JAVASCRIPT_ES_CLI_EXECUTABLE: ["frontend/node_modules/.bin/eslint"]
@@ -63,7 +63,7 @@ REPOSITORY_SEMGREP_RULESETS:
   - p/secrets
   - p/sql-injection
   - p/xss
-  - .semgrep/bližnjice.yml
+  - .semgrep/bliznjice.yml
 REPOSITORY_SEMGREP_ARGUMENTS:
   - --metrics=off
 

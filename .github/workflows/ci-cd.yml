@@ -177,6 +177,140 @@ jobs:
             frontend/coverage
           if-no-files-found: warn
 
+  e2e:
+    name: e2e
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: box
+          POSTGRES_PASSWORD: box
+          POSTGRES_DB: glass_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U box -d glass_e2e"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql+psycopg://box:box@127.0.0.1:5432/glass_e2e
+      JWT_SECRET: e2e-secret-za-teste-naj-bo-dovolj-dolg
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Namesti backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            e2e/package-lock.json
+
+      - name: Namesti frontend in Playwright
+        run: |
+          npm ci --prefix frontend
+          npm ci --prefix e2e
+          cd e2e && npx playwright install --with-deps chromium
+
+      - name: Pripravi testno bazo
+        run: python e2e/seed.py
+
+      - name: Zaženi E2E teste
+        working-directory: e2e
+        run: npx playwright test
+
+      - name: Shrani poročilo Playwright
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-porocilo
+          path: e2e/playwright-report
+          if-no-files-found: ignore
+
+      - name: Shrani posnetke padlih testov
+        id: posnetki
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-posnetki
+          path: e2e/test-results/**/*.webm
+          if-no-files-found: ignore
+
+      - name: Komentar s posnetki na PR
+        if: failure() && steps.posnetki.outputs.artifact-url != ''
+        uses: actions/github-script@v9
+        env:
+          POSNETKI_URL: ${{ steps.posnetki.outputs.artifact-url }}
+        with:
+          script: |
+            const globber = await glob.create("e2e/test-results/**/*.webm");
+            const datoteke = await globber.glob();
+            const testi = datoteke.map((pot) => "- " + pot.split("/test-results/")[1]);
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = [
+              "<!-- e2e-posnetki -->",
+              "### E2E testi so padli",
+              "",
+              "Posnetki padlih testov:",
+              ...testi,
+              "",
+              `Prenos posnetkov: ${process.env.POSNETKI_URL}`,
+              `Zagon: ${run}`,
+            ].join("\n");
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });
+
+  megalinter:
+    name: megalinter
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # celotna zgodovina, da MegaLinter najde spremembe glede na main
+          fetch-depth: 0
+
+      - name: MegaLinter
+        uses: oxsecurity/megalinter@v10.2.0
+        env:
+          VALIDATE_ALL_CODEBASE: false
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Shrani poročila MegaLinter
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: megalinter-porocila
+          path: |
+            megalinter-reports
+            mega-linter.log
+          if-no-files-found: ignore
+
   deploy:
     name: deploy
     needs: [lint, build, test]

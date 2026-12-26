@@ -24,7 +24,8 @@ def ensure_database():
             text("SELECT 1 FROM pg_database WHERE datname = :ime"), {"ime": ime}
         ).scalar()
         if not exists:
-            conn.execute(text(f'CREATE DATABASE "{ime}"'))
+            # ime baze pride iz DATABASE_URL, ne od uporabnika
+            conn.execute(text(f'CREATE DATABASE "{ime}"'))  # nosemgrep
     engine.dispose()
 
 

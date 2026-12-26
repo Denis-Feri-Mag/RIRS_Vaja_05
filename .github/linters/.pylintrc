@@ -1,0 +1,18 @@
+# Pylint v MegaLinterju preverja samo nekaj napak, ostalo pokrije ruff.
+[MAIN]
+jobs=1
+
+[MESSAGES CONTROL]
+disable=all
+enable=
+    unreachable,
+    lost-exception,
+    broad-exception-caught,
+    bare-except,
+    try-except-raise,
+    unused-variable,
+    too-many-branches,
+    too-many-nested-blocks
+
+[DESIGN]
+max-branches=12

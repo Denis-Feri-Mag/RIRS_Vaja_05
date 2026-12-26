@@ -1,0 +1,24 @@
+{
+  "threshold": 4,
+  "minLines": 6,
+  "minTokens": 60,
+  "format": ["python", "javascript", "jsx"],
+  "reporters": ["console", "markdown", "html"],
+  "absolute": false,
+  "gitignore": true,
+  "ignore": [
+    "**/node_modules/**",
+    "**/.venv/**",
+    "**/venv/**",
+    "**/__pycache__/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/coverage/**",
+    "**/test-results/**",
+    "**/playwright-report/**",
+    "**/megalinter-reports/**",
+    "**/*.min.js",
+    "**/package-lock.json",
+    "**/.git/**"
+  ]
+}

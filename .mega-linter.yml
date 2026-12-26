@@ -1,0 +1,78 @@
+# MegaLinter za Glass. Teče ob PR v main, glej .github/workflows/ci-cd.yml.
+
+# na PR se pregledajo samo spremenjene datoteke
+VALIDATE_ALL_CODEBASE: false
+DEFAULT_BRANCH: main
+APPLY_FIXES: none
+SHOW_ELAPSED_TIME: true
+PRINT_ALPACA: false
+FLAVOR_SUGGESTIONS: false
+GITHUB_COMMENT_REPORTER: true
+REPORTERS_MARKDOWN_TYPE: simple
+
+ENABLE_LINTERS:
+  # backend in MCP strežnik
+  - PYTHON_RUFF
+  - PYTHON_PYLINT
+  # frontend
+  - JAVASCRIPT_ES
+  - JSX_ESLINT
+  # podvojena koda
+  - COPYPASTE_JSCPD
+  # varnost kode in odvisnosti
+  - REPOSITORY_SEMGREP
+  - REPOSITORY_TRIVY
+
+EXCLUDED_DIRECTORIES:
+  - node_modules
+  - dist
+  - build
+  - coverage
+  - .venv
+  - venv
+  - __pycache__
+  - test-results
+  - playwright-report
+  - megalinter-reports
+
+# Ruff in pylint vzameta .github/linters/.ruff.toml in .github/linters/.pylintrc
+PYTHON_PYLINT_FILTER_REGEX_INCLUDE: "(backend/|mcp-server/|e2e/)"
+PYTHON_RUFF_FILTER_REGEX_INCLUDE: "(backend/|mcp-server/|e2e/)"
+
+# ESLint teče z nastavitvami in paketi iz frontenda
+PRE_COMMANDS:
+  - command: cd frontend && npm ci --include=dev --ignore-scripts --no-audit --no-fund
+    cwd: workspace
+    continue_if_failed: false
+JAVASCRIPT_ES_CLI_EXECUTABLE: ["frontend/node_modules/.bin/eslint"]
+JAVASCRIPT_ES_CONFIG_FILE: frontend/eslint.config.js
+JAVASCRIPT_ES_FILTER_REGEX_INCLUDE: "(frontend/)"
+JSX_ESLINT_CLI_EXECUTABLE: ["frontend/node_modules/.bin/eslint"]
+JSX_ESLINT_CONFIG_FILE: frontend/eslint.config.js
+JSX_ESLINT_FILTER_REGEX_INCLUDE: "(frontend/)"
+
+# prag za podvojeno kodo je v .jscpd.json
+
+# varnostna pravila za Python, Flask, JavaScript in React ter lastna pravila za bližnjice
+REPOSITORY_SEMGREP_RULESETS:
+  - p/python
+  - p/flask
+  - p/javascript
+  - p/react
+  - p/jwt
+  - p/secrets
+  - p/sql-injection
+  - p/xss
+  - .semgrep/bliznjice.yml
+REPOSITORY_SEMGREP_ARGUMENTS:
+  - --metrics=off
+
+# trivy samo za znane ranljivosti v odvisnostih frontenda, backenda in MCP
+REPOSITORY_TRIVY_COMMAND_REMOVE_ARGUMENTS:
+  - --scanners
+  - vuln,misconfig
+REPOSITORY_TRIVY_ARGUMENTS:
+  - --scanners
+  - vuln
+  - --severity
+  - HIGH,CRITICAL

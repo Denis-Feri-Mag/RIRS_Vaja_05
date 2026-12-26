@@ -1,0 +1,17 @@
+Pregled skladnosti PR #<številka>: <naslov>
+Zgodba: <US-xx>, specifikacija: <docs/specs/...>
+
+Odstopanja
+1. <datoteka:vrstica>
+   Zahteva: <spec 00x zahteva N ali ADR 000x>
+   Kaj je narobe: <en stavek>
+   Popravek: <en ali dva stavka>
+
+Ni mogoče presoditi
+1. <datoteka:vrstica ali tema>
+   Zakaj: <nejasna ali manjkajoča dokumentacija>
+   Kaj bi pomagalo: <npr. dopolni spec ali dodaj ADR>
+
+Izpolnjeno
+Zahteve: <1, 2, 3 ...>
+Sprejemni kriteriji: <1, 2, 3 ...>

@@ -1,0 +1,81 @@
+name: Pregled konfiguracije agenta
+
+# teče samo, če se spremenijo skilli ali nastavitve agenta in MCP
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "**/SKILL.md"
+      - ".grok/**"
+      - ".mcp.json"
+      - ".github/mcp.json"
+      - "AGENTS.md"
+      - ".github/workflows/agent-scan.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  agent-scan:
+    name: agent-scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v7
+
+      - name: Preveri SNYK_TOKEN
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          if [ -z "$SNYK_TOKEN" ]; then
+            echo "::error::Manjka GitHub Secret SNYK_TOKEN"
+            exit 1
+          fi
+
+      # Brez --dangerously-run-mcp-servers, zato se strežniki MCP ne zaženejo.
+      # stdin je /dev/null, zato skener vsa vprašanja za povezavo zavrne.
+      - name: Snyk Agent Scan
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          cilji=".mcp.json .grok/skills"
+          if [ -f .github/mcp.json ]; then cilji="$cilji .github/mcp.json"; fi
+          uvx snyk-agent-scan@0.7.4 scan $cilji --show-analysis-results --print-full-descriptions \
+            < /dev/null 2>&1 | tee agent-scan.txt
+
+      - name: Shrani rezultat
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: agent-scan
+          path: agent-scan.txt
+          if-no-files-found: ignore
+
+      - name: Komentar z rezultatom na PR
+        if: always() && hashFiles('agent-scan.txt') != ''
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const fs = require("fs");
+            let izpis = fs.readFileSync("agent-scan.txt", "utf8");
+            if (izpis.length > 60000) izpis = izpis.slice(0, 60000) + "\n... skrajšano, celoten izpis je v artefaktu agent-scan";
+            const body = [
+              "<!-- agent-scan -->",
+              "### Snyk Agent Scan",
+              "",
+              "Pregledano: `.mcp.json`, `.grok/skills`. Strežniki MCP niso bili zagnani.",
+              "",
+              "```",
+              izpis,
+              "```",
+            ].join("\n");
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });
